@@ -45,12 +45,25 @@ export async function POST(req: Request) {
 
       if (!resendResponse.ok) {
         const errText = await resendResponse.text();
-        console.error("Resend API error:", errText);
+        console.error(
+          JSON.stringify({
+            event: "resend_api_error",
+            status: resendResponse.status,
+            detail: errText,
+          })
+        );
         return NextResponse.json(
           { error: "Email delivery failed. Please email pandeysunny7087@gmail.com directly." },
           { status: 502 }
         );
       }
+
+      console.info(
+        JSON.stringify({
+          event: "contact_email_sent",
+          roleContext,
+        })
+      );
 
       return NextResponse.json({
         ok: true,
@@ -59,12 +72,12 @@ export async function POST(req: Request) {
     }
 
     // Transparent fallback when no email provider env var is configured yet
-    console.info("Portfolio contact inquiry (preview mode):", {
-      name,
-      email,
-      roleContext,
-      message,
-    });
+    console.info(
+      JSON.stringify({
+        event: "contact_preview_mode",
+        roleContext,
+      })
+    );
 
     return NextResponse.json({
       ok: true,

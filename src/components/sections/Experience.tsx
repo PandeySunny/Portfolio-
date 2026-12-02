@@ -1,144 +1,111 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion } from "framer-motion";
-import { BriefcaseBusiness } from "lucide-react";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { EXPERIENCES } from "@/data/content";
+import { Reveal } from "@/components/motion/Reveal";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function Experience() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const lineRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotionSafe();
 
-  useEffect(() => {
-    if (reducedMotion || !containerRef.current || !lineRef.current) return;
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 75%", "end 70%"],
+  });
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        lineRef.current,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 72%",
-            end: "bottom 75%",
-            scrub: 0.6,
-          },
-        }
-      );
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [reducedMotion]);
+  const lineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <section id="experience" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-5xl px-6">
-        <div className="mb-14">
-          <p className="font-mono text-xs tracking-[0.2em] text-cyan-accent">
-            03 // EXPERIENCE
+    <section
+      id="experience"
+      className="border-t border-border bg-surface py-10 transition-colors duration-200 sm:py-20 lg:py-28"
+    >
+      <div className="mx-auto max-w-container px-6">
+        <Reveal>
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+            04 / EXPERIENCE
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-text-primary sm:text-5xl">
-            From weekly executive BI to{" "}
-            <span className="text-gradient-signature">production AI.</span>
+          <h2 className="mt-4 font-serif text-3xl leading-[1.1] tracking-tight text-ink sm:text-5xl">
+            From executive BI reporting to{" "}
+            <em className="italic text-accent">production</em> AI systems.
           </h2>
-        </div>
+        </Reveal>
 
-        <div ref={containerRef} className="relative pl-8 sm:pl-12">
-          {/* Static background track */}
+        <div ref={containerRef} className="relative mt-8 pl-7 sm:mt-12 sm:pl-10">
+          {/* Static hairline track */}
           <div
             aria-hidden="true"
-            className="absolute top-2 bottom-2 left-3 w-[2px] bg-white/[0.08] sm:left-4"
-          />
-          {/* Scroll-drawn glowing spine */}
-          <div
-            ref={lineRef}
-            aria-hidden="true"
-            className="absolute top-2 bottom-2 left-3 w-[2px] origin-top bg-gradient-signature shadow-[0_0_16px_rgba(34,211,238,0.65)] sm:left-4"
+            className="absolute top-2 bottom-2 left-2 w-[1px] bg-border sm:left-3"
           />
 
-          <div className="space-y-10">
+          {/* Scroll-drawn hairline spine (GPU scaleY; static under reduced-motion) */}
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY: reducedMotion ? 1 : lineScaleY }}
+            className="absolute top-2 bottom-2 left-2 w-[2px] origin-top bg-accent sm:left-3"
+          />
+
+          <div className="space-y-7 sm:space-y-10">
             {EXPERIENCES.map((exp, idx) => (
-              <motion.article
-                key={exp.id}
-                initial={{ opacity: 0, y: reducedMotion ? 0 : 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className="relative"
-              >
+              <Reveal key={exp.id} delay={idx * 0.05} className="relative">
                 {/* Timeline node */}
                 <span
                   aria-hidden="true"
-                  className="absolute top-6 -left-[25px] flex h-4 w-4 items-center justify-center rounded-full border border-cyan-accent bg-[#05060A] shadow-[0_0_14px_rgba(34,211,238,0.7)] sm:-left-[39px]"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-accent" />
-                </span>
+                  className="absolute top-2 -left-[23px] h-2.5 w-2.5 rounded-full border-2 border-accent bg-surface sm:-left-[31px]"
+                />
 
-                <div className="glass-panel rounded-2xl p-6 transition-colors hover:border-violet-accent/40 sm:p-7">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                <article className="border-b border-border pb-6 last:border-b-0 last:pb-0 sm:pb-8">
+                  <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
                     <div>
-                      <div className="flex items-center gap-2 text-xs font-mono text-violet-accent">
-                        <BriefcaseBusiness className="h-3.5 w-3.5" />
-                        <span>{exp.company}</span>
-                      </div>
-                      <h3 className="mt-1.5 font-display text-xl font-bold text-text-primary sm:text-2xl">
+                      <h3 className="font-serif text-2xl text-ink sm:text-3xl">
                         {exp.role}
                       </h3>
+                      <p className="mt-0.5 text-sm font-medium text-muted">
+                        {exp.company} · {exp.location}
+                      </p>
                     </div>
 
                     <div className="flex flex-col items-start sm:items-end">
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-xs text-cyan-accent">
+                      <span className="font-mono text-xs uppercase tracking-wider text-ink">
                         {exp.period}
                       </span>
-                      {exp.location && (
-                        <span className="mt-1 font-mono text-[11px] text-text-secondary">
-                          {exp.location}
-                        </span>
-                      )}
                       {exp.periodNote && (
-                        <span className="mt-1 font-mono text-[10px] text-amber-accent">
+                        <span className="mt-0.5 font-mono text-[11px] text-muted">
                           {exp.periodNote}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <p className="mt-4 text-sm leading-relaxed text-text-primary/90">
-                    {exp.summary}
-                  </p>
-
-                  <ul className="mt-4 space-y-2">
+                  <ul className="mt-4 max-w-[70ch] space-y-2">
                     {exp.impacts.map((impact, i) => (
                       <li
                         key={i}
-                        className="flex items-start gap-2.5 text-sm leading-relaxed text-text-secondary"
+                        className="flex items-start gap-2.5 text-sm leading-[1.6] text-muted sm:text-base"
                       >
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-accent" />
+                        <span
+                          aria-hidden="true"
+                          className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-accent"
+                        />
                         <span>{impact}</span>
                       </li>
                     ))}
                   </ul>
 
-                  <div className="mt-5 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-wrap gap-2">
                     {exp.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md border border-white/10 bg-[#05060A]/80 px-2.5 py-1 font-mono text-[11px] text-text-secondary"
+                        className="rounded-md border border-border bg-bg px-2.5 py-0.5 font-mono text-[11px] text-muted"
                       >
                         {tag}
                       </span>
                     ))}
                   </div>
-                </div>
-              </motion.article>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>

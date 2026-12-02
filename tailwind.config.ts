@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,43 +10,43 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "var(--bg-primary)",
-        surface: "var(--bg-surface)",
-        "surface-elevated": "var(--bg-elevated)",
-        border: "var(--border-subtle)",
-        violet: {
-          accent: "var(--accent-violet)",
+        bg: "var(--bg)",
+        surface: "var(--surface)",
+        border: "var(--border)",
+        ink: "var(--text)",
+        muted: "var(--muted)",
+        accent: {
+          DEFAULT: "var(--accent)",
+          hover: "var(--accent-hover)",
+          soft: "var(--accent-soft)",
         },
-        cyan: {
-          accent: "var(--accent-cyan)",
-        },
-        amber: {
-          accent: "var(--accent-amber)",
-        },
-        text: {
-          primary: "var(--text-primary)",
-          secondary: "var(--text-secondary)",
-        },
+        success: "var(--success)",
       },
       fontFamily: {
-        display: ["var(--font-space-grotesk)", "system-ui", "sans-serif"],
+        serif: ["var(--font-instrument-serif)", "Georgia", "serif"],
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "monospace"],
       },
-      animation: {
-        "pulse-slow": "pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        marquee: "marquee 32s linear infinite",
-        "marquee-reverse": "marquee-reverse 32s linear infinite",
+      fontSize: {
+        "scale-12": ["0.75rem", { lineHeight: "1.4" }],
+        "scale-14": ["0.875rem", { lineHeight: "1.5" }],
+        "scale-16": ["1rem", { lineHeight: "1.6" }],
+        "scale-18": ["1.125rem", { lineHeight: "1.6" }],
+        "scale-24": ["1.5rem", { lineHeight: "1.3" }],
+        "scale-36": ["2.25rem", { lineHeight: "1.15" }],
+        "scale-56": ["3.5rem", { lineHeight: "1.06" }],
+        "scale-88": ["5.5rem", { lineHeight: "0.98" }],
       },
-      keyframes: {
-        marquee: {
-          "0%": { transform: "translateX(0%)" },
-          "100%": { transform: "translateX(-50%)" },
-        },
-        "marquee-reverse": {
-          "0%": { transform: "translateX(-50%)" },
-          "100%": { transform: "translateX(0%)" },
-        },
+      maxWidth: {
+        container: "1200px",
+        prose: "70ch",
+      },
+      borderRadius: {
+        card: "12px",
+        panel: "16px",
+      },
+      boxShadow: {
+        card: "0 1px 2px rgba(15, 23, 42, 0.04)",
       },
     },
   },

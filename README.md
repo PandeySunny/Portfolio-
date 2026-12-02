@@ -1,13 +1,17 @@
 # Sunny Pandey — AI & Automation Engineer Portfolio
 
-An interactive, single-page portfolio built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, GSAP ScrollTrigger, Lenis, and React Three Fiber.
+An editorial, light/dark-aware portfolio built with Next.js 15 (App Router), TypeScript, Tailwind CSS, Framer Motion, and `next-themes`.
 
-## Tech Stack
+## Architecture & Design System
 
-- **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
-- **Styling:** Tailwind CSS with CSS custom properties (`#05060A` dark base, `#7C5CFF` electric violet, `#22D3EE` cyan, `#FFB547` warm amber)
-- **Typography:** `Space Grotesk` (headings), `Inter` (body), `JetBrains Mono` (code & telemetry labels)
-- **Motion & 3D:** Framer Motion, GSAP + ScrollTrigger, Lenis smooth scroll, React Three Fiber (`Three.js`)
+- **Tokens:** `src/styles/tokens.css` mapped into `tailwind.config.ts` (`--bg`, `--surface`, `--border`, `--text`, `--muted`, `--accent`, `--accent-hover`, `--accent-soft`, `--success`).
+- **Typography:** `Instrument Serif` (editorial headlines with italic emphasis), `Inter` (16–18px body), `JetBrains Mono` (labels, section indices, telemetry).
+- **Theme Support:** `next-themes` (`class` strategy, `defaultTheme="system"`) with a header `ThemeToggle`.
+- **Structure:**
+  - `data/content.ts` — Single source of truth for all copy, metrics, case studies, experience, capability matrix, and certifications.
+  - `src/components/layout/` — `Header`, `SideRail` (`01–06` scroll index), `Footer`.
+  - `src/components/sections/` — `Hero`, `VoiceAgentConsole`, `ProofRow`, `About`, `Projects`, `ArchitectureDiagram`, `CareVoiceMockUI`, `CaseStudyView`, `Experience`, `Capabilities`, `Contact`.
+  - `src/app/projects/[slug]/page.tsx` — Dedicated static-generated case study pages.
 
 ## Local Setup
 
@@ -17,15 +21,13 @@ An interactive, single-page portfolio built with Next.js (App Router), TypeScrip
    npm install
    ```
 
-2. Configure environment variables (optional for live email delivery):
+2. Configure optional contact delivery environment variables:
 
    ```bash
    cp .env.example .env.local
    ```
 
-   - **Option A (Resend):** Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `CONTACT_TO_EMAIL` in `.env.local` to send emails via `/api/contact`.
-   - **Option B (Formspree):** Set `NEXT_PUBLIC_FORMSPREE_ENDPOINT` in `.env.local` for client-side Formspree submission.
-   - Without either key configured, `/api/contact` runs in preview mode and validates submissions cleanly without failing.
+   - Set `RESEND_API_KEY` (server `/api/contact`) or `NEXT_PUBLIC_FORMSPREE_ENDPOINT` (client). Without either key, `/api/contact` runs cleanly in validated preview mode.
 
 3. Start the development server:
 
@@ -33,35 +35,13 @@ An interactive, single-page portfolio built with Next.js (App Router), TypeScrip
    npm run dev
    ```
 
-   Open [http://localhost:3005](http://localhost:3005) (or `http://localhost:3000` by default).
-
-4. Run type-check and production build:
+4. Run checks and production build:
 
    ```bash
-   npx tsc --noEmit && npm run build
+   npx tsc --noEmit && npm run lint && npm run build
    ```
 
-## Editing Portfolio Content
+## Remaining `TODO` Assets
 
-All copy, metrics, project details, experience entries, skills, certifications, and links live in one file:
-
-- **`data/content.ts`**
-
-### Remaining `TODO` Items Before Launch
-
-Search for `TODO` in `data/content.ts` (and `/public`) to fill in personal assets & links:
-
-1. **Resume PDF:** Place `Sunny_Pandey_Resume.pdf` inside `/public/` and set `HERO_CONTENT.secondaryCta.isTodo = false`.
-2. **Production Domain:** Update `SITE_CONFIG.url` in `data/content.ts` to your deployed Vercel URL for canonical Open Graph / JSON-LD metadata.
-
-## Keyboard Easter Egg
-
-Press **`K`** (or **`Cmd+K` / `Ctrl+K`**) anywhere on the page to open the quick-navigation Command Palette.
-
-## Deploying to Vercel
-
-1. Push this repository to GitHub (`PandeySunny`).
-2. Import the repository in [Vercel](https://vercel.com/new).
-3. Framework preset is auto-detected as **Next.js**.
-4. Add your environment variables (`RESEND_API_KEY` or `NEXT_PUBLIC_FORMSPREE_ENDPOINT`) in **Project Settings → Environment Variables**.
-5. Click **Deploy**.
+1. **CareVoice 360 Media:** Add real product screenshots or demo video to replace the `"Illustrative UI"` placeholder note in `CareVoiceMockUI.tsx` and `PROJECTS[0].liveDemoLabel`.
+2. **Production Domain:** Update `SITE_CONFIG.url` in `data/content.ts` for canonical Open Graph & JSON-LD metadata.

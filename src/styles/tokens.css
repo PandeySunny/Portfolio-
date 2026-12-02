@@ -1,0 +1,25 @@
+:root {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --border: #E5E7EB;
+  --text: #0F172A;
+  --muted: #475569;
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-soft: #EFF6FF;
+  --success: #16A34A;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0B0D12;
+  --surface: #12151C;
+  --border: #232833;
+  --text: #F1F5F9;
+  --muted: #94A3B8;
+  --accent: #60A5FA;
+  --accent-hover: #93C5FD;
+  --accent-soft: rgba(96, 165, 250, 0.12);
+  --success: #4ADE80;
+  color-scheme: dark;
+}

@@ -1,107 +1,61 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { ABOUT_CONTENT, SITE_CONFIG } from "@/data/content";
-import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
+import { Reveal } from "@/components/motion/Reveal";
 
 export function About() {
-  const reducedMotion = useReducedMotionSafe();
-
   return (
-    <section id="about" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
-          {/* Portrait with Glowing Frame */}
-          <motion.div
-            initial={{ opacity: 0, x: reducedMotion ? 0 : -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-5"
-          >
-            <div className="relative mx-auto max-w-sm">
-              <div
-                aria-hidden="true"
-                className="absolute -inset-1 rounded-3xl bg-gradient-signature opacity-45 blur-xl"
-              />
-              <div className="glass-panel relative overflow-hidden rounded-3xl border border-white/15 p-4 sm:p-5">
-                <div className="relative aspect-[4/4.6] overflow-hidden rounded-2xl border border-white/10 bg-[#05060A]">
+    <section
+      id="about"
+      className="py-10 sm:py-20 lg:py-28"
+    >
+      <div className="mx-auto max-w-container px-6">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Portrait framed cleanly with 1px hairline border */}
+          <Reveal className="lg:col-span-5">
+            <div className="mx-auto max-w-[260px] sm:max-w-sm lg:mx-0">
+              <div className="overflow-hidden rounded-panel border border-border bg-surface p-3 shadow-card dark:shadow-none">
+                <div className="relative aspect-[4/4.5] overflow-hidden rounded-card bg-bg">
                   <Image
                     src={ABOUT_CONTENT.portraitImage}
                     alt={ABOUT_CONTENT.portraitAlt}
                     fill
                     sizes="(max-width: 768px) 90vw, 380px"
                     className="object-cover object-top"
-                    priority={false}
                   />
-                  {/* Subtle dark edge vignette & ambient tint */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05060A] via-[#05060A]/15 to-transparent"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_15%,rgba(34,211,238,0.16),transparent_45%)]"
-                  />
-
-                  {/* Telemetry overlay badge */}
-                  <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between rounded-xl border border-white/15 bg-[#05060A]/80 px-3.5 py-2.5 backdrop-blur-md">
-                    <div>
-                      <p className="font-display text-sm font-semibold text-text-primary">
-                        {SITE_CONFIG.name}
-                      </p>
-                      <p className="font-mono text-[11px] text-text-secondary">
-                        {SITE_CONFIG.location}
-                      </p>
-                    </div>
-                    <span className="flex items-center gap-1.5 rounded-full border border-cyan-accent/35 bg-cyan-accent/10 px-2.5 py-1 font-mono text-[10px] text-cyan-accent">
-                      <span className="h-1.5 w-1.5 rounded-full bg-cyan-accent" />
-                      Builder
-                    </span>
-                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between px-1">
+                  <span className="text-sm font-medium text-ink">
+                    {SITE_CONFIG.name}
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    {SITE_CONFIG.location}
+                  </span>
                 </div>
               </div>
             </div>
-          </motion.div>
+          </Reveal>
 
-          {/* Narrative */}
-          <motion.div
-            initial={{ opacity: 0, y: reducedMotion ? 0 : 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-7"
-          >
-            <p className="font-mono text-xs tracking-[0.2em] text-cyan-accent">
+          {/* Mindset copy */}
+          <Reveal delay={0.08} className="lg:col-span-7">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
               {ABOUT_CONTENT.eyebrow}
             </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-text-primary sm:text-5xl">
-              {ABOUT_CONTENT.headline}
+            <h2 className="mt-4 font-serif text-3xl leading-[1.12] tracking-tight text-ink sm:text-5xl">
+              {ABOUT_CONTENT.headlinePrefix}
+              <em className="italic text-accent">
+                {ABOUT_CONTENT.headlineAccent}
+              </em>
+              {ABOUT_CONTENT.headlineSuffix}
             </h2>
 
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-text-secondary sm:text-lg">
-              {ABOUT_CONTENT.paragraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
+            <div className="mt-6 max-w-[65ch] space-y-4 text-base leading-[1.6] text-muted sm:text-lg">
+              {ABOUT_CONTENT.paragraphs.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
               ))}
             </div>
-
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              {ABOUT_CONTENT.principles.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-xl border border-white/[0.08] bg-surface/70 p-4"
-                >
-                  <span className="font-mono text-xs text-violet-accent">
-                    {item.label}
-                  </span>
-                  <p className="mt-1.5 text-xs font-medium leading-relaxed text-text-primary">
-                    {item.text}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>

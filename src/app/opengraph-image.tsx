@@ -19,38 +19,24 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#05060A",
+          backgroundColor: "#FAFAFA",
           padding: "64px",
-          color: "#F5F7FF",
-          backgroundImage:
-            "radial-gradient(circle at 85% 20%, rgba(124,92,255,0.28), transparent 45%), radial-gradient(circle at 15% 85%, rgba(34,211,238,0.22), transparent 45%)",
+          color: "#0F172A",
+          border: "1px solid #E5E7EB",
         }}
       >
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            gap: "16px",
-            fontSize: "22px",
-            color: "#9AA3B8",
+            justifyContent: "space-between",
+            fontSize: "20px",
+            color: "#475569",
           }}
         >
-          <div
-            style={{
-              width: "44px",
-              height: "44px",
-              borderRadius: "999px",
-              background: "linear-gradient(135deg, #7C5CFF 0%, #22D3EE 100%)",
-              color: "#05060A",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontWeight: 700,
-              fontSize: "18px",
-            }}
-          >
-            SP
-          </div>
+          <span style={{ color: "#2563EB", fontWeight: 600 }}>
+            {SITE_CONFIG.role}
+          </span>
           <span>{SITE_CONFIG.location}</span>
         </div>
 
@@ -58,40 +44,39 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: "64px",
-              fontWeight: 700,
+              fontWeight: 600,
               lineHeight: 1.05,
-              letterSpacing: "-0.03em",
+              letterSpacing: "-0.025em",
             }}
           >
             Sunny Pandey
           </div>
           <div
             style={{
-              fontSize: "34px",
-              fontWeight: 600,
-              color: "#22D3EE",
+              fontSize: "30px",
+              color: "#2563EB",
             }}
           >
             AI &amp; Automation Engineer
           </div>
           <div
             style={{
-              fontSize: "24px",
-              color: "#9AA3B8",
+              fontSize: "22px",
+              color: "#475569",
               maxWidth: "900px",
-              lineHeight: 1.4,
+              lineHeight: 1.5,
             }}
           >
-            {SITE_CONFIG.positioning}
+            {SITE_CONFIG.seo.description}
           </div>
         </div>
 
         <div
           style={{
             display: "flex",
-            gap: "16px",
+            gap: "12px",
             fontSize: "18px",
-            color: "#F5F7FF",
+            color: "#0F172A",
           }}
         >
           {["Voice AI", "RAG Systems", "FastAPI", "n8n", "Power BI"].map(
@@ -99,10 +84,10 @@ export default function OpenGraphImage() {
               <div
                 key={chip}
                 style={{
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  backgroundColor: "rgba(13,15,24,0.85)",
-                  padding: "10px 20px",
-                  borderRadius: "999px",
+                  border: "1px solid #E5E7EB",
+                  backgroundColor: "#FFFFFF",
+                  padding: "8px 18px",
+                  borderRadius: "8px",
                 }}
               >
                 {chip}

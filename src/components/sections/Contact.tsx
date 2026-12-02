@@ -2,18 +2,9 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  CheckCircle2,
-  Github,
-  Linkedin,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-  AlertCircle,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Github, Linkedin, Mail, Send } from "lucide-react";
 import { CONTACT_CONTENT, SITE_CONFIG } from "@/data/content";
-import { MagneticButton } from "@/components/ui/MagneticButton";
+import { Reveal } from "@/components/motion/Reveal";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 
 interface FormErrors {
@@ -41,7 +32,7 @@ export function Contact() {
       next.email = "Please enter a valid email address.";
     }
     if (message.trim().length < 10) {
-      next.message = "Share at least a short sentence about what you're building or hiring for.";
+      next.message = "Share at least 10 characters about the role or project.";
     }
     return next;
   };
@@ -56,14 +47,13 @@ export function Contact() {
     setServerNote("");
 
     try {
-      // Support either Formspree (client) or built-in /api/contact (Resend)
       if (CONTACT_CONTENT.formspreeEndpoint) {
         const res = await fetch(CONTACT_CONTENT.formspreeEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({ name, email, roleContext, message }),
         });
-        if (!res.ok) throw new Error("Formspree submission failed.");
+        if (!res.ok) throw new Error("Submission failed.");
         setStatus("success");
         setServerNote("Message sent! I'll reply shortly.");
       } else {
@@ -72,10 +62,14 @@ export function Contact() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, email, roleContext, message }),
         });
-        const data = await res.json();
+        const data = (await res.json()) as {
+          ok?: boolean;
+          message?: string;
+          error?: string;
+        };
         if (!res.ok) throw new Error(data.error || "Unable to send message.");
         setStatus("success");
-        setServerNote(data.message || "Message received! Thank you for reaching out.");
+        setServerNote(data.message || "Message received.");
       }
       setName("");
       setEmail("");
@@ -86,117 +80,78 @@ export function Contact() {
       setServerNote(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please email pandeysunny7087@gmail.com directly."
+          : `Unable to send. Email ${SITE_CONFIG.email} directly.`
       );
     }
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden py-24 sm:py-32">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 left-1/2 h-[420px] w-[700px] -translate-x-1/2 rounded-full bg-violet-accent/15 blur-[160px]"
-      />
+    <section
+      id="contact"
+      className="border-t border-border bg-surface py-10 transition-colors duration-200 sm:py-20 lg:py-28"
+    >
+      <div className="mx-auto max-w-container px-6">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Left editorial statement + direct email/links */}
+          <Reveal className="lg:col-span-5">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+              {CONTACT_CONTENT.eyebrow}
+            </p>
+            <h2 className="mt-4 font-serif text-4xl leading-[1.06] tracking-tight text-ink sm:text-5xl">
+              Let&apos;s build something people{" "}
+              <em className="italic text-accent">actually</em> use.
+            </h2>
+            <p className="mt-4 max-w-[56ch] text-base leading-[1.6] text-muted">
+              {CONTACT_CONTENT.subtext}
+            </p>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: reducedMotion ? 0 : 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.55 }}
-          className="max-w-3xl"
-        >
-          <p className="font-mono text-xs tracking-[0.2em] text-cyan-accent">
-            {CONTACT_CONTENT.eyebrow}
-          </p>
-          <h2 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-tight text-text-primary sm:text-6xl">
-            Let&apos;s build something{" "}
-            <span className="text-gradient-signature">people actually use.</span>
-          </h2>
-          <p className="mt-5 text-base leading-relaxed text-text-secondary sm:text-lg">
-            {CONTACT_CONTENT.subtext}
-          </p>
-        </motion.div>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a
+                href={`mailto:${SITE_CONFIG.email}`}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-accent-hover dark:text-[#0B0D12]"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                <span>{SITE_CONFIG.email}</span>
+              </a>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-12">
-          {/* Direct Channels */}
-          <div className="space-y-4 lg:col-span-5">
-            <div className="glass-panel rounded-2xl p-6">
-              <div className="flex items-center gap-2.5 font-mono text-xs text-amber-accent">
-                <MapPin className="h-4 w-4" />
-                <span>{SITE_CONFIG.availability}</span>
-              </div>
-
-              <div className="mt-6 space-y-4">
+              <div className="flex items-center gap-2.5">
                 <a
-                  href={`mailto:${SITE_CONFIG.email}`}
-                  className="flex items-center gap-3.5 rounded-xl border border-white/[0.08] bg-[#05060A]/70 p-3.5 transition-colors hover:border-cyan-accent/50"
+                  href={SITE_CONFIG.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-bg px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
                 >
-                  <Mail className="h-4 w-4 text-cyan-accent" />
-                  <div>
-                    <span className="block font-mono text-[10px] uppercase text-text-secondary">
-                      Email
-                    </span>
-                    <span className="text-sm font-medium text-text-primary">
-                      {SITE_CONFIG.email}
-                    </span>
-                  </div>
+                  <Linkedin className="h-4 w-4" aria-hidden="true" />
+                  <span>LinkedIn</span>
                 </a>
 
                 <a
-                  href={SITE_CONFIG.phoneHref}
-                  className="flex items-center gap-3.5 rounded-xl border border-white/[0.08] bg-[#05060A]/70 p-3.5 transition-colors hover:border-violet-accent/50"
+                  href={SITE_CONFIG.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-bg px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
                 >
-                  <Phone className="h-4 w-4 text-violet-accent" />
-                  <div>
-                    <span className="block font-mono text-[10px] uppercase text-text-secondary">
-                      Phone
-                    </span>
-                    <span className="text-sm font-medium text-text-primary">
-                      {SITE_CONFIG.phone}
-                    </span>
-                  </div>
+                  <Github className="h-4 w-4" aria-hidden="true" />
+                  <span>GitHub</span>
                 </a>
-
-                <div className="grid grid-cols-2 gap-3 pt-1">
-                  <a
-                    href={SITE_CONFIG.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs font-medium text-text-primary transition-colors hover:border-cyan-accent/50 hover:bg-white/[0.06]"
-                  >
-                    <Linkedin className="h-4 w-4 text-cyan-accent" />
-                    <span>LinkedIn</span>
-                  </a>
-
-                  <a
-                    href={SITE_CONFIG.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs font-medium text-text-primary transition-colors hover:border-violet-accent/50 hover:bg-white/[0.06]"
-                  >
-                    <Github className="h-4 w-4 text-violet-accent" />
-                    <span>GitHub</span>
-                  </a>
-                </div>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          {/* Contact Form with Animated Validation */}
-          <div className="lg:col-span-7">
+          {/* Right contact form (preview mode with animated validation) */}
+          <Reveal delay={0.06} className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="glass-panel rounded-2xl p-6 sm:p-8"
+              className="rounded-panel border border-border bg-bg p-6 sm:p-8"
             >
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block font-mono text-xs text-text-secondary"
+                    className="block font-mono text-xs uppercase tracking-wider text-muted"
                   >
-                    Your name *
+                    Name *
                   </label>
                   <input
                     id="contact-name"
@@ -208,17 +163,17 @@ export function Contact() {
                       if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
                     }}
                     placeholder="Priya Sharma"
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#05060A]/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-cyan-accent focus:outline-none"
+                    className="mt-2 w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none"
                   />
                   <AnimatePresence>
                     {errors.name && (
                       <motion.p
-                        initial={{ opacity: 0, y: -4 }}
+                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-accent"
+                        exit={{ opacity: 0 }}
+                        className="mt-1.5 flex items-center gap-1.5 text-xs text-accent"
                       >
-                        <AlertCircle className="h-3.5 w-3.5" />
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>{errors.name}</span>
                       </motion.p>
                     )}
@@ -228,9 +183,9 @@ export function Contact() {
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block font-mono text-xs text-text-secondary"
+                    className="block font-mono text-xs uppercase tracking-wider text-muted"
                   >
-                    Email address *
+                    Email *
                   </label>
                   <input
                     id="contact-email"
@@ -242,17 +197,17 @@ export function Contact() {
                       if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
                     }}
                     placeholder="founder@company.com"
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#05060A]/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-cyan-accent focus:outline-none"
+                    className="mt-2 w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none"
                   />
                   <AnimatePresence>
                     {errors.email && (
                       <motion.p
-                        initial={{ opacity: 0, y: -4 }}
+                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-accent"
+                        exit={{ opacity: 0 }}
+                        className="mt-1.5 flex items-center gap-1.5 text-xs text-accent"
                       >
-                        <AlertCircle className="h-3.5 w-3.5" />
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>{errors.email}</span>
                       </motion.p>
                     )}
@@ -263,7 +218,7 @@ export function Contact() {
               <div className="mt-5">
                 <label
                   htmlFor="contact-role"
-                  className="block font-mono text-xs text-text-secondary"
+                  className="block font-mono text-xs uppercase tracking-wider text-muted"
                 >
                   Role or project focus (optional)
                 </label>
@@ -273,15 +228,15 @@ export function Contact() {
                   type="text"
                   value={roleContext}
                   onChange={(e) => setRoleContext(e.target.value)}
-                  placeholder="AI Engineer role / Voice Agent build / RAG automation"
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#05060A]/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-cyan-accent focus:outline-none"
+                  placeholder="AI Engineer / Voice Agent / RAG Automation"
+                  className="mt-2 w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none"
                 />
               </div>
 
               <div className="mt-5">
                 <label
                   htmlFor="contact-message"
-                  className="block font-mono text-xs text-text-secondary"
+                  className="block font-mono text-xs uppercase tracking-wider text-muted"
                 >
                   Message *
                 </label>
@@ -294,18 +249,18 @@ export function Contact() {
                     setMessage(e.target.value);
                     if (errors.message) setErrors((p) => ({ ...p, message: undefined }));
                   }}
-                  placeholder="Tell me about the team, problem, or timeline..."
-                  className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-[#05060A]/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/50 focus:border-cyan-accent focus:outline-none"
+                  placeholder="Tell me about the role, workflow, or timeline..."
+                  className="mt-2 w-full resize-none rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none"
                 />
                 <AnimatePresence>
                   {errors.message && (
                     <motion.p
-                      initial={{ opacity: 0, y: -4 }}
+                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-accent"
+                      exit={{ opacity: 0 }}
+                      className="mt-1.5 flex items-center gap-1.5 text-xs text-accent"
                     >
-                      <AlertCircle className="h-3.5 w-3.5" />
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{errors.message}</span>
                     </motion.p>
                   )}
@@ -313,46 +268,46 @@ export function Contact() {
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <MagneticButton
+                <button
                   type="submit"
-                  variant="primary"
                   disabled={status === "submitting"}
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-accent-hover disabled:opacity-50 dark:text-[#0B0D12]"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send className="h-4 w-4" aria-hidden="true" />
                   <span>
                     {status === "submitting" ? "Sending..." : "Send message"}
                   </span>
-                </MagneticButton>
+                </button>
 
                 <AnimatePresence mode="wait">
                   {status === "success" && (
                     <motion.div
                       role="status"
-                      initial={{ opacity: 0, y: 6 }}
+                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="flex items-center gap-2 text-xs text-cyan-accent"
+                      className="flex items-center gap-2 text-xs text-ink"
                     >
-                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                       <span>{serverNote}</span>
                     </motion.div>
                   )}
                   {status === "error" && (
                     <motion.div
                       role="alert"
-                      initial={{ opacity: 0, y: 6 }}
+                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="flex items-center gap-2 text-xs text-amber-accent"
+                      className="flex items-center gap-2 text-xs text-accent"
                     >
-                      <AlertCircle className="h-4 w-4 shrink-0" />
+                      <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{serverNote}</span>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
             </form>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
